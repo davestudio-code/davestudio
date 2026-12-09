@@ -6902,30 +6902,30 @@ do
 
             New("Frame", {
                 AnchorPoint = Vector2.new(0, 0.5),
-                BackgroundColor3 = "MainColor",
-                BorderColor3 = "OutlineColor",
-                BorderSizePixel = 1,
+                BackgroundColor3 = "OutlineColor",
+                BackgroundTransparency = 0.25,
+                BorderSizePixel = 0,
                 Position = UDim2.fromScale(0, 0.5),
-                Size = UDim2.new(0.5, -SizeX, 0, 2),
+                Size = UDim2.new(0.5, -SizeX, 0, 1),
                 Parent = InnerHolder,
             })
             New("Frame", {
                 AnchorPoint = Vector2.new(1, 0.5),
-                BackgroundColor3 = "MainColor",
-                BorderColor3 = "OutlineColor",
-                BorderSizePixel = 1,
+                BackgroundColor3 = "OutlineColor",
+                BackgroundTransparency = 0.25,
+                BorderSizePixel = 0,
                 Position = UDim2.fromScale(1, 0.5),
-                Size = UDim2.new(0.5, -SizeX, 0, 2),
+                Size = UDim2.new(0.5, -SizeX, 0, 1),
                 Parent = InnerHolder,
             })
         else
             New("Frame", {
                 AnchorPoint = Vector2.new(0, 0.5),
-                BackgroundColor3 = "MainColor",
-                BorderColor3 = "OutlineColor",
-                BorderSizePixel = 1,
+                BackgroundColor3 = "OutlineColor",
+                BackgroundTransparency = 0.25,
+                BorderSizePixel = 0,
                 Position = UDim2.fromScale(0, 0.5),
-                Size = UDim2.new(1, 0, 0, 2),
+                Size = UDim2.new(1, 0, 0, 1),
                 Parent = InnerHolder,
             })
         end
@@ -8994,7 +8994,7 @@ do
 
     local function CloseWindowDropdownModal()
         if WindowDropdownModal.ActiveDropdown and WindowDropdownModal.ActiveDropdown.ArrowImage then
-            SetIconProperties(WindowDropdownModal.ActiveDropdown.ArrowImage, { Rotation = 0, ImageTransparency = 0.4 })
+            SetIconProperties(WindowDropdownModal.ActiveDropdown.ArrowImage, { Rotation = 180, ImageTransparency = 0.4 })
         end
         if WindowDropdownModal.Overlay then
             WindowDropdownModal.Overlay.Visible = false
@@ -9430,7 +9430,7 @@ do
         SyncWindowModalTheme()
         WindowDropdownModal.ActiveDropdown = Dropdown
         if Dropdown.ArrowImage then
-            SetIconProperties(Dropdown.ArrowImage, { Rotation = 180, ImageTransparency = 0 })
+            SetIconProperties(Dropdown.ArrowImage, { Rotation = 0, ImageTransparency = 0 })
         end
         WindowDropdownModal.Title.Text = Dropdown.Text or "Select Option"
         if WindowDropdownModal.Icon then
@@ -9580,8 +9580,9 @@ do
         local ArrowImage = Library:CreateIcon(ArrowIcon, {
             AnchorPoint = Vector2.new(1, 0.5),
             ImageColor3 = "FontColor",
-            ImageTransparency = 0.5,
+            ImageTransparency = 0.45,
             Position = UDim2.fromScale(1, 0.5),
+            Rotation = 180,
             Size = UDim2.fromOffset(16, 16),
             Parent = DisplayContainer,
         })
@@ -9663,7 +9664,7 @@ do
             function(Active: boolean)
                 DisplayButton.TextTransparency = (Active and SearchBox) and 1 or 0
 
-                SetIconProperties(ArrowImage, { ImageTransparency = Active and 0 or 0.5, Rotation = Active and 180 or 0 })
+                SetIconProperties(ArrowImage, { ImageTransparency = Active and 0 or 0.45, Rotation = Active and 0 or 180 })
 
                 if SearchBox then
                     SearchBox.Text = ""
@@ -12839,10 +12840,10 @@ function Library:CreateWindow(WindowInfo)
         })
 
         New("UIPadding", {
-            PaddingBottom = UDim.new(0, 8),
-            PaddingLeft = UDim.new(0, 8),
+            PaddingBottom = UDim.new(0, 0),
+            PaddingLeft = UDim.new(0, 4),
             PaddingRight = UDim.new(0, 8),
-            PaddingTop = UDim.new(0, 8),
+            PaddingTop = UDim.new(0, 0),
             Parent = CurrentTabInfo,
         })
 
@@ -12862,9 +12863,9 @@ function Library:CreateWindow(WindowInfo)
             AutomaticSize = Enum.AutomaticSize.Y,
             Text = "",
             TextWrapped = true,
-            TextSize = 14,
+            TextSize = 11,
             TextXAlignment = Enum.TextXAlignment.Left,
-            TextTransparency = 0.5,
+            TextTransparency = 0.45,
             Parent = CurrentTabInfo,
         })
 
@@ -13439,33 +13440,35 @@ function Library:CreateWindow(WindowInfo)
         if ParentTab then
             TabButton = New("TextButton", {
                 AutomaticSize = Enum.AutomaticSize.X,
-                BackgroundColor3 = "MainColor",
+                BackgroundColor3 = function()
+                    return Library:GetBetterColor(Library.Scheme.MainColor, 6)
+                end,
+                BackgroundTransparency = 1,
                 LayoutOrder = Order,
                 Size = UDim2.fromScale(0, 1),
                 Text = "",
                 Parent = ParentTab.SubTabBar,
             })
-            table.insert(
-                Library.Corners,
-                New("UICorner", {
-                    CornerRadius = UDim.new(0, Library.CornerRadius / 2),
-                    Parent = TabButton,
-                })
-            )
+            New("UICorner", {
+                CornerRadius = UDim.new(0, 7),
+                Parent = TabButton,
+            })
 
             TabStroke = New("UIStroke", {
+                ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
                 Color = "OutlineColor",
+                Transparency = 1,
                 Parent = TabButton,
             })
             Library:AddToRegistry(TabStroke, {
                 Color = function()
-                    return if ParentTab.ActiveSubTab and ParentTab.ActiveSubTab.Button == TabButton then Library.Scheme.AccentColor else Library.Scheme.OutlineColor
+                    return if ParentTab.ActiveSubTab and ParentTab.ActiveSubTab.Button == TabButton then Library.Scheme.OutlineColor else Library.Scheme.OutlineColor
                 end,
             })
 
             New("UIPadding", {
-                PaddingLeft = UDim.new(0, 8),
-                PaddingRight = UDim.new(0, 8),
+                PaddingLeft = UDim.new(0, 11),
+                PaddingRight = UDim.new(0, 11),
                 Parent = TabButton,
             })
             New("UIListLayout", {
@@ -13480,9 +13483,9 @@ function Library:CreateWindow(WindowInfo)
             if Icon then
                 TabIcon = Library:CreateIcon(Icon, {
                     ImageColor3 = Icon.Custom and "WhiteColor" or "AccentColor",
-                    ImageTransparency = 0.5,
+                    ImageTransparency = 0.35,
                     LayoutOrder = 1,
-                    Size = UDim2.fromOffset(16, 16),
+                    Size = UDim2.fromOffset(14, 14),
                     Parent = TabButton,
                 })
             end
@@ -13493,8 +13496,8 @@ function Library:CreateWindow(WindowInfo)
                 LayoutOrder = 2,
                 Size = UDim2.fromOffset(0, 16),
                 Text = Name,
-                TextSize = 14,
-                TextTransparency = 0.5,
+                TextSize = 12,
+                TextTransparency = 0.35,
                 Parent = TabButton,
             })
         else
@@ -14862,25 +14865,15 @@ function Library:CreateWindow(WindowInfo)
 
         local function SetButtonActive(Active: boolean)
             if TabStroke then
-                local StrokeTween = TweenService:Create(TabStroke, Library.TweenInfo, {
-                    Color = Active and Library.Scheme.AccentColor or Library.Scheme.OutlineColor,
-                })
-
-                local Connection; Connection = StrokeTween.Completed:Connect(function(PlaybackState)
-                    Connection:Disconnect()
-                    if PlaybackState ~= Enum.PlaybackState.Completed or not Library.Registry[TabStroke] then
-                        return
-                    end
-
-                    TabStroke.Color = Library.Registry[TabStroke].Color()
-                end)
-
-                StrokeTween:Play()
+                TweenService:Create(TabStroke, Library.TweenInfo, {
+                    Transparency = Active and 0.45 or 1,
+                }):Play()
                 TweenService:Create(TabButton, Library.TweenInfo, {
                     BackgroundTransparency = Active and 0 or 1,
                 }):Play()
+                TabLabel.FontFace = Font.fromEnum(Active and Enum.Font.GothamBold or Enum.Font.GothamMedium)
                 TweenService:Create(TabLabel, Library.TweenInfo, {
-                    TextTransparency = Active and 0 or 0.32,
+                    TextTransparency = Active and 0 or 0.35,
                 }):Play()
                 if TabIcon then
                     TweenIcon(TabIcon, { ImageTransparency = Active and 0 or 0.35 })
