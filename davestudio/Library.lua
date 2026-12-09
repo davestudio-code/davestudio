@@ -438,7 +438,7 @@ local Templates = {
             Gap = 4,
             Padding = 8,
             CornerRadius = 9,
-            Indicator = false,
+            Indicator = true,
             IndicatorWidth = 3,
             IndicatorHeight = 18,
         },
@@ -12807,8 +12807,8 @@ function Library:CreateWindow(WindowInfo)
         RightWrapper = New("Frame", {
             AnchorPoint = Vector2.new(1, 0.5),
             BackgroundTransparency = 1,
-            Position = UDim2.new(1, -50, 0.5, 0),
-            Size = UDim2.new(1, -InitialLeftWidth - 62, 0, 30),
+            Position = UDim2.new(1, -56, 0.5, 0),
+            Size = UDim2.new(1, -InitialLeftWidth - 68, 0, 32),
             Parent = TopBar,
         })
 
@@ -12932,47 +12932,68 @@ function Library:CreateWindow(WindowInfo)
         local MinTopBtn = New("TextButton", {
             AnchorPoint = Vector2.new(1, 0.5),
             BackgroundColor3 = "MainColor",
-            BackgroundTransparency = 0.1,
+            BackgroundTransparency = 0.08,
             Position = UDim2.new(1, -12, 0.5, 0),
-            Size = UDim2.fromOffset(30, 30),
-            Text = "-",
-            TextSize = 16,
-            TextTransparency = 0.25,
+            Size = UDim2.fromOffset(36, 32),
+            Text = "",
             Parent = TopBar,
         })
         New("UICorner", {
             CornerRadius = UDim.new(0, 8),
             Parent = MinTopBtn,
         })
-        New("UIStroke", {
+        local MinTopStroke = New("UIStroke", {
             ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
             Color = "OutlineColor",
-            Transparency = 0.2,
+            Transparency = 0.15,
             Parent = MinTopBtn,
+        })
+        local MinBar = New("Frame", {
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            BackgroundColor3 = "FontColor",
+            BackgroundTransparency = 0.2,
+            Position = UDim2.fromScale(0.5, 0.5),
+            Size = UDim2.fromOffset(12, 2),
+            Parent = MinTopBtn,
+        })
+        New("UICorner", {
+            CornerRadius = UDim.new(1, 0),
+            Parent = MinBar,
         })
         MinTopBtn.MouseEnter:Connect(function()
             TweenService:Create(MinTopBtn, Library.TweenInfo, {
                 BackgroundColor3 = Library:GetBetterColor(Library.Scheme.MainColor, 8),
-                TextTransparency = 0,
+            }):Play()
+            TweenService:Create(MinTopStroke, Library.TweenInfo, {
+                Color = Library.Scheme.AccentColor,
+                Transparency = 0.1,
+            }):Play()
+            TweenService:Create(MinBar, Library.TweenInfo, {
+                BackgroundTransparency = 0,
             }):Play()
         end)
         MinTopBtn.MouseLeave:Connect(function()
             TweenService:Create(MinTopBtn, Library.TweenInfo, {
                 BackgroundColor3 = Library.Scheme.MainColor,
-                TextTransparency = 0.25,
+            }):Play()
+            TweenService:Create(MinTopStroke, Library.TweenInfo, {
+                Color = Library.Scheme.OutlineColor,
+                Transparency = 0.15,
+            }):Play()
+            TweenService:Create(MinBar, Library.TweenInfo, {
+                BackgroundTransparency = 0.2,
             }):Play()
         end)
         MinTopBtn.MouseButton1Click:Connect(function()
             Library:Toggle(false)
         end)
 
-        --// Bottom Bar \\--
         local BottomClip = New("Frame", {
             AnchorPoint = Vector2.new(0, 1),
             BackgroundTransparency = 1,
             ClipsDescendants = true,
             Position = UDim2.fromScale(0, 1),
-            Size = UDim2.new(1, 0, 0, 24),
+            Size = UDim2.new(1, 0, 0, 28),
             ZIndex = 3,
             Parent = MainFrame,
         })
@@ -12981,7 +13002,7 @@ function Library:CreateWindow(WindowInfo)
             AnchorPoint = Vector2.new(0, 1),
             BackgroundTransparency = 1,
             Position = UDim2.fromScale(0, 1),
-            Size = UDim2.new(1, 0, 0, math.max(24, WindowInfo.CornerRadius * 2)),
+            Size = UDim2.new(1, 0, 0, math.max(28, WindowInfo.CornerRadius * 2)),
             ZIndex = 3,
             Parent = BottomClip,
         })
@@ -12990,9 +13011,16 @@ function Library:CreateWindow(WindowInfo)
             AnchorPoint = Vector2.new(0, 1),
             BackgroundTransparency = 1,
             Position = UDim2.fromScale(0, 1),
-            Size = UDim2.new(1, 0, 0, 24),
+            Size = UDim2.new(1, 0, 0, 28),
             ZIndex = 4,
             Parent = MainFrame,
+        })
+        New("Frame", {
+            BackgroundColor3 = "OutlineColor",
+            BackgroundTransparency = 0.65,
+            Position = UDim2.fromOffset(12, 0),
+            Size = UDim2.new(1, -24, 0, 1),
+            Parent = BottomBar,
         })
         BottomBackgroundCorner = New("UICorner", {
             TopLeftRadius = UDim.new(0, 0),
@@ -13049,7 +13077,7 @@ function Library:CreateWindow(WindowInfo)
             Position = UDim2.fromOffset(10, 52),
             ScrollBarImageTransparency = 1,
             ScrollBarThickness = 0,
-            Size = UDim2.new(0, InitialLeftWidth - 10, 1, -80),
+            Size = UDim2.new(0, InitialLeftWidth - 10, 1, -86),
             Parent = MainFrame,
         })
         New("UICorner", {
@@ -13080,7 +13108,7 @@ function Library:CreateWindow(WindowInfo)
             ClipsDescendants = true,
             Name = "Container",
             Position = UDim2.new(1, -10, 0, 52),
-            Size = UDim2.new(1, -InitialLeftWidth - 20, 1, -80),
+            Size = UDim2.new(1, -InitialLeftWidth - 20, 1, -86),
             Parent = MainFrame,
         })
         New("UIPadding", {
@@ -13362,9 +13390,9 @@ function Library:CreateWindow(WindowInfo)
         DividerLine.Position = UDim2.fromOffset(Width, 0)
 
         TitleHolder.Size = UDim2.new(0, Width, 1, 0)
-        RightWrapper.Size = UDim2.new(1, -Width - 62, 0, 30)
-        Tabs.Size = UDim2.new(0, math.max(40, Width - 10), 1, -80)
-        Container.Size = UDim2.new(1, -Width - 20, 1, -80)
+        RightWrapper.Size = UDim2.new(1, -Width - 68, 0, 32)
+        Tabs.Size = UDim2.new(0, math.max(40, Width - 10), 1, -86)
+        Container.Size = UDim2.new(1, -Width - 20, 1, -86)
 
         if WindowInfo.EnableCompacting then
             ApplyCompact()
@@ -13503,7 +13531,7 @@ function Library:CreateWindow(WindowInfo)
         else
             TabButton = New("TextButton", {
                 BackgroundColor3 = function()
-                    return Library:GetPillColor(Library.Scheme.AccentColor)
+                    return Library:GetBetterColor(Library.Scheme.MainColor, 4)
                 end,
                 BackgroundTransparency = 1,
                 Size = UDim2.new(1, 0, 0, 36),
@@ -13518,10 +13546,10 @@ function Library:CreateWindow(WindowInfo)
 
             if TabButtonsStyle.Indicator then
                 TabIndicator = New("Frame", {
-                    AnchorPoint = Vector2.new(1, 0.5),
+                    AnchorPoint = Vector2.new(0, 0.5),
                     BackgroundColor3 = "AccentColor",
                     BackgroundTransparency = 1,
-                    Position = UDim2.new(0, -2, 0.5, 0),
+                    Position = UDim2.new(0, 0, 0.5, 0),
                     Size = UDim2.fromOffset(TabButtonsStyle.IndicatorWidth, TabButtonsStyle.IndicatorHeight),
                     Parent = TabButton,
                 })
@@ -14839,15 +14867,14 @@ function Library:CreateWindow(WindowInfo)
 
             if not ParentTab then
                 TweenService:Create(TabButton, Library.TweenInfo, {
-                    BackgroundColor3 = Hovering and Library.Scheme.MainColor or Library:GetPillColor(Library.Scheme.AccentColor),
-                    BackgroundTransparency = Hovering and 0.4 or 1,
+                    BackgroundTransparency = Hovering and 0.55 or 1,
                 }):Play()
             end
             TweenService:Create(TabLabel, Library.TweenInfo, {
-                TextTransparency = Hovering and 0.08 or 0.32,
+                TextTransparency = Hovering and 0.08 or 0.35,
             }):Play()
             if TabIcon then
-                TweenIcon(TabIcon, { ImageTransparency = Hovering and 0.1 or 0.35 })
+                TweenIcon(TabIcon, { ImageTransparency = Hovering and 0.1 or 0.38 })
             end
         end
 
@@ -14879,27 +14906,25 @@ function Library:CreateWindow(WindowInfo)
                     TweenIcon(TabIcon, { ImageTransparency = Active and 0 or 0.35 })
                 end
             else
-                local PillColor = Library:GetPillColor(Library.Scheme.AccentColor)
                 TweenService:Create(TabButton, Library.TweenInfo, {
-                    BackgroundColor3 = PillColor,
                     BackgroundTransparency = Active and 0 or 1,
                 }):Play()
                 if Library.Registry[TabLabel] then
-                    Library.Registry[TabLabel].TextColor3 = Active and "WhiteColor" or "FontColor"
+                    Library.Registry[TabLabel].TextColor3 = "FontColor"
                 end
                 TabLabel.FontFace = Font.fromEnum(Active and Enum.Font.GothamBold or Enum.Font.GothamMedium)
                 TweenService:Create(TabLabel, Library.TweenInfo, {
-                    TextColor3 = Active and Library.Scheme.WhiteColor or Library.Scheme.FontColor,
-                    TextTransparency = Active and 0 or 0.32,
+                    TextColor3 = Library.Scheme.FontColor,
+                    TextTransparency = Active and 0 or 0.35,
                 }):Play()
                 if TabIcon then
                     if Library.Registry[TabIcon] then
                         local iconColorProp = TabIcon:IsA("TextLabel") and "TextColor3" or "ImageColor3"
-                        Library.Registry[TabIcon][iconColorProp] = Active and "WhiteColor" or "FontColor"
+                        Library.Registry[TabIcon][iconColorProp] = Active and "AccentColor" or "FontColor"
                     end
                     TweenIcon(TabIcon, {
-                        ImageColor3 = Active and Library.Scheme.WhiteColor or Library.Scheme.FontColor,
-                        ImageTransparency = Active and 0 or 0.35,
+                        ImageColor3 = Active and Library.Scheme.AccentColor or Library.Scheme.FontColor,
+                        ImageTransparency = Active and 0 or 0.38,
                     })
                 end
             end
