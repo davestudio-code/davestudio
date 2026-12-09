@@ -1604,7 +1604,7 @@ function Library:SetDPIScale(DPIScale: number)
     end
 
     for _, Option in Options do
-        if Option.Type == "Dropdown" then
+        if Option.Type == "Dropdown" and Option.Menu and Option.Menu.Active then
             Option:RecalculateListSize()
             Option:RefreshPool()
         end
@@ -2640,12 +2640,17 @@ function Library:MakeResizable(UI: GuiObject, DragFrame: GuiObject, Callback: ()
         end
 
         if Dragging and IsHoverInput(Input) then
-            local Delta = Input.Position - StartPos
+            local Scale = math.max(0.1, Library.DPIScale or 1)
+            local Delta = (Input.Position - StartPos) / Scale
+            local Cam = workspace.CurrentCamera
+            local VP = Cam and Cam.ViewportSize or Vector2.new(1920, 1080)
+            local MaxW = math.max(Library.MinSize.X, math.floor((VP.X - 24) / Scale))
+            local MaxH = math.max(Library.MinSize.Y, math.floor((VP.Y - 24) / Scale))
             UI.Size = UDim2.new(
                 FrameSize.X.Scale,
-                math.clamp(FrameSize.X.Offset + Delta.X, Library.MinSize.X, math.huge),
+                math.clamp(FrameSize.X.Offset + Delta.X, Library.MinSize.X, MaxW),
                 FrameSize.Y.Scale,
-                math.clamp(FrameSize.Y.Offset + Delta.Y, Library.MinSize.Y, math.huge)
+                math.clamp(FrameSize.Y.Offset + Delta.Y, Library.MinSize.Y, MaxH)
             )
             if Callback then
                 Library:SafeCallback(Callback)
@@ -13052,8 +13057,8 @@ function Library:CreateWindow(WindowInfo)
             })
 
             Library:MakeResizable(MainFrame, ResizeButton, function()
-                for _, Tab in Library.Tabs do
-                    Tab:Resize(true)
+                if Library.ActiveTab then
+                    Library.ActiveTab:Resize(true)
                 end
             end)
         end
