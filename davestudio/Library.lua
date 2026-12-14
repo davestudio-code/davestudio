@@ -7225,7 +7225,7 @@ do
 
         local Holder = New("Frame", {
             BackgroundTransparency = 1,
-            Size = UDim2.new(1, 0, 0, 32),
+            Size = UDim2.new(1, 0, 0, 36),
             Parent = Container,
         })
 
@@ -7314,7 +7314,7 @@ do
                 LayoutOrder = 1,
                 Size = UDim2.fromOffset(0, 18),
                 Text = Button.Text,
-                TextSize = 13,
+                TextSize = 14,
                 TextTransparency = Button.Disabled and 0.8 or 0,
                 Visible = Button.Text ~= "",
                 Parent = Content,
@@ -7989,7 +7989,7 @@ do
         local Button = New("TextButton", {
             Active = not Toggle.Disabled,
             BackgroundTransparency = 1,
-            Size = UDim2.new(1, 0, 0, 22),
+            Size = UDim2.new(1, 0, 0, 26),
             Text = "",
             Visible = Toggle.Visible,
             Parent = Container,
@@ -7999,7 +7999,7 @@ do
             BackgroundTransparency = 1,
             Size = UDim2.new(1, -44, 1, 0),
             Text = Toggle.Text,
-            TextSize = 13,
+            TextSize = 14,
             TextTransparency = 0,
             TextXAlignment = Enum.TextXAlignment.Left,
             Parent = Button,
@@ -8280,16 +8280,16 @@ do
 
         local Holder = New("Frame", {
             BackgroundTransparency = 1,
-            Size = UDim2.new(1, 0, 0, 50),
+            Size = UDim2.new(1, 0, 0, 54),
             Visible = Input.Visible,
             Parent = Container,
         })
 
         local Label = New("TextLabel", {
             BackgroundTransparency = 1,
-            Size = UDim2.new(1, 0, 0, 16),
+            Size = UDim2.new(1, 0, 0, 18),
             Text = Input.Text,
-            TextSize = 12,
+            TextSize = 13,
             TextXAlignment = Enum.TextXAlignment.Left,
             Parent = Holder,
         })
@@ -8302,11 +8302,11 @@ do
             ClearTextOnFocus = not Input.Disabled and Input.ClearTextOnFocus,
             PlaceholderText = Input.Placeholder,
             Position = UDim2.fromScale(0, 1),
-            Size = UDim2.new(1, 0, 0, 30),
+            Size = UDim2.new(1, 0, 0, 34),
             Text = Input.Value,
             TextEditable = not Input.Disabled,
             TextScaled = false,
-            TextSize = 13,
+            TextSize = 14,
             TextXAlignment = Enum.TextXAlignment.Left,
             Parent = Holder,
         })
@@ -9512,16 +9512,16 @@ do
 
         local Holder = New("Frame", {
             BackgroundTransparency = 1,
-            Size = UDim2.new(1, 0, 0, Dropdown.Text and 50 or 30),
+            Size = UDim2.new(1, 0, 0, Dropdown.Text and 54 or 34),
             Visible = Dropdown.Visible,
             Parent = Container,
         })
 
         local Label = New("TextLabel", {
             BackgroundTransparency = 1,
-            Size = UDim2.new(1, 0, 0, 16),
+            Size = UDim2.new(1, 0, 0, 18),
             Text = Dropdown.Text,
-            TextSize = 12,
+            TextSize = 13,
             TextXAlignment = Enum.TextXAlignment.Left,
             Visible = not not Info.Text,
             ZIndex = 3,
@@ -9534,7 +9534,7 @@ do
                 return Library:GetBetterColor(Library.Scheme.BackgroundColor, 1)
             end,
             Position = UDim2.fromScale(0, 1),
-            Size = UDim2.new(1, 0, 0, 30),
+            Size = UDim2.new(1, 0, 0, 34),
             Text = "",
             TextTransparency = 1,
             ZIndex = 2,
@@ -9563,7 +9563,7 @@ do
         }); table.insert(Library.SpecificCorners, DropdownCorner)
 
         local DisplayImage = Library:CreateIcon(nil, {
-            Position = UDim2.fromOffset(-4, 7),
+            Position = UDim2.fromOffset(-4, 9),
             Size = UDim2.fromOffset(16, 16),
             ImageTransparency = 1,
             ZIndex = 2,
@@ -9573,9 +9573,9 @@ do
         local DisplayButton = New("TextButton", {
             Active = not Dropdown.Disabled,
             BackgroundTransparency = 1,
-            Size = UDim2.new(1, -18, 0, 30),
+            Size = UDim2.new(1, -18, 0, 34),
             Text = "---",
-            TextSize = 13,
+            TextSize = 14,
             TextTruncate = Enum.TextTruncate.AtEnd,
             TextXAlignment = Enum.TextXAlignment.Left,
             ZIndex = 2,
@@ -13489,25 +13489,25 @@ function Library:CreateWindow(WindowInfo)
 
             TabStroke = New("UIStroke", {
                 ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-                Color = "OutlineColor",
+                Color = "AccentColor",
                 Transparency = 1,
                 Parent = TabButton,
             })
             Library:AddToRegistry(TabStroke, {
                 Color = function()
-                    return if ParentTab.ActiveSubTab and ParentTab.ActiveSubTab.Button == TabButton then Library.Scheme.OutlineColor else Library.Scheme.OutlineColor
+                    return if ParentTab.ActiveSubTab and ParentTab.ActiveSubTab.Button == TabButton then Library.Scheme.AccentColor else Library.Scheme.OutlineColor
                 end,
             })
 
             New("UIPadding", {
-                PaddingLeft = UDim.new(0, 11),
-                PaddingRight = UDim.new(0, 11),
+                PaddingLeft = UDim.new(0, 14),
+                PaddingRight = UDim.new(0, 14),
                 Parent = TabButton,
             })
             New("UIListLayout", {
                 FillDirection = Enum.FillDirection.Horizontal,
                 HorizontalAlignment = Enum.HorizontalAlignment.Center,
-                Padding = UDim.new(0, 6),
+                Padding = UDim.new(0, 7),
                 SortOrder = Enum.SortOrder.LayoutOrder,
                 VerticalAlignment = Enum.VerticalAlignment.Center,
                 Parent = TabButton,
@@ -13516,9 +13516,9 @@ function Library:CreateWindow(WindowInfo)
             if Icon then
                 TabIcon = Library:CreateIcon(Icon, {
                     ImageColor3 = Icon.Custom and "WhiteColor" or "AccentColor",
-                    ImageTransparency = 0.35,
+                    ImageTransparency = 0.18,
                     LayoutOrder = 1,
-                    Size = UDim2.fromOffset(14, 14),
+                    Size = UDim2.fromOffset(16, 16),
                     Parent = TabButton,
                 })
             end
@@ -13527,10 +13527,10 @@ function Library:CreateWindow(WindowInfo)
                 AutomaticSize = Enum.AutomaticSize.X,
                 BackgroundTransparency = 1,
                 LayoutOrder = 2,
-                Size = UDim2.fromOffset(0, 16),
+                Size = UDim2.fromOffset(0, 20),
                 Text = Name,
-                TextSize = 12,
-                TextTransparency = 0.35,
+                TextSize = 14,
+                TextTransparency = 0.18,
                 Parent = TabButton,
             })
         else
@@ -13539,7 +13539,7 @@ function Library:CreateWindow(WindowInfo)
                     return Library:GetBetterColor(Library.Scheme.MainColor, 4)
                 end,
                 BackgroundTransparency = 1,
-                Size = UDim2.new(1, 0, 0, 36),
+                Size = UDim2.new(1, 0, 0, 40),
                 Text = "",
                 LayoutOrder = Order,
                 Parent = Tabs,
@@ -13579,11 +13579,11 @@ function Library:CreateWindow(WindowInfo)
             })
             TabLabel = New("TextLabel", {
                 BackgroundTransparency = 1,
-                Position = UDim2.fromOffset(Icon and 26 or 0, 0),
-                Size = UDim2.new(1, Icon and -26 or 0, 1, 0),
+                Position = UDim2.fromOffset(Icon and 28 or 0, 0),
+                Size = UDim2.new(1, Icon and -28 or 0, 1, 0),
                 Text = Name,
-                TextSize = 13,
-                TextTransparency = 0.32,
+                TextSize = 14,
+                TextTransparency = 0.25,
                 TextXAlignment = Enum.TextXAlignment.Left,
                 Visible = not IsCompact,
                 Parent = ButtonHolder,
@@ -13592,8 +13592,8 @@ function Library:CreateWindow(WindowInfo)
             if Icon then
                 TabIcon = Library:CreateIcon(Icon, {
                     ImageColor3 = "FontColor",
-                    ImageTransparency = 0.35,
-                    Size = UDim2.fromOffset(16, 16),
+                    ImageTransparency = 0.28,
+                    Size = UDim2.fromOffset(18, 18),
                     AnchorPoint = Vector2.new(0, 0.5),
                     Position = UDim2.fromScale(0, 0.5),
                     Parent = ButtonHolder,
@@ -13623,12 +13623,12 @@ function Library:CreateWindow(WindowInfo)
                 BackgroundColor3 = function()
                     return Library:GetBetterColor(Library.Scheme.BackgroundColor, 2)
                 end,
-                BackgroundTransparency = 0.14,
+                BackgroundTransparency = 0.10,
                 CanvasSize = UDim2.fromScale(0, 0),
                 Position = UDim2.fromOffset(2, 2),
                 ScrollBarThickness = 0,
                 ScrollingDirection = Enum.ScrollingDirection.X,
-                Size = UDim2.new(1, -4, 0, 32),
+                Size = UDim2.new(1, -4, 0, 40),
                 Parent = TabContainer,
             })
             New("UICorner", {
@@ -13643,7 +13643,7 @@ function Library:CreateWindow(WindowInfo)
             })
             New("UIListLayout", {
                 FillDirection = Enum.FillDirection.Horizontal,
-                Padding = UDim.new(0, 4),
+                Padding = UDim.new(0, 6),
                 SortOrder = Enum.SortOrder.LayoutOrder,
                 VerticalAlignment = Enum.VerticalAlignment.Center,
                 Parent = SubTabBar,
@@ -13659,8 +13659,8 @@ function Library:CreateWindow(WindowInfo)
             SubTabHolder = New("Frame", {
                 BackgroundTransparency = 1,
                 ClipsDescendants = true,
-                Position = UDim2.fromOffset(0, 40),
-                Size = UDim2.new(1, 0, 1, -40),
+                Position = UDim2.fromOffset(0, 48),
+                Size = UDim2.new(1, 0, 1, -48),
                 Parent = TabContainer,
             })
         else
@@ -14479,7 +14479,7 @@ function Library:CreateWindow(WindowInfo)
                         AnchorPoint = Vector2.new(0, 0.5),
                         ImageColor3 = BoxIcon.Custom and "WhiteColor" or "AccentColor",
                         Position = UDim2.fromScale(0, 0.5),
-                        Size = UDim2.fromOffset(16, 16),
+                        Size = UDim2.fromOffset(18, 18),
                         Parent = GroupboxTop,
                     })
                 end
@@ -14488,8 +14488,8 @@ function Library:CreateWindow(WindowInfo)
                 local TextsFrame = New("Frame", {
                     AutomaticSize = Enum.AutomaticSize.Y,
                     BackgroundTransparency = 1,
-                    Position = UDim2.fromOffset(BoxIcon and 22 or 0, 0),
-                    Size = UDim2.new(1, -RightInset - (BoxIcon and 22 or 0), 0, 0),
+                    Position = UDim2.fromOffset(BoxIcon and 24 or 0, 0),
+                    Size = UDim2.new(1, -RightInset - (BoxIcon and 24 or 0), 0, 0),
                     Parent = GroupboxTop,
                 })
                 New("UIListLayout", {
@@ -14509,7 +14509,7 @@ function Library:CreateWindow(WindowInfo)
                     FontFace = Font.fromEnum(Enum.Font.GothamBold),
                     Size = UDim2.fromScale(1, 0),
                     Text = Info.Name,
-                    TextSize = 13,
+                    TextSize = 14,
                     TextWrapped = true,
                     TextXAlignment = Enum.TextXAlignment.Left,
                     Parent = TextsFrame,
@@ -14874,12 +14874,18 @@ function Library:CreateWindow(WindowInfo)
                 TweenService:Create(TabButton, Library.TweenInfo, {
                     BackgroundTransparency = Hovering and 0.55 or 1,
                 }):Play()
+            else
+                TweenService:Create(TabButton, Library.TweenInfo, {
+                    BackgroundTransparency = Hovering and 0.65 or 1,
+                }):Play()
             end
+            local idleTextTrans = ParentTab and 0.18 or 0.25
+            local idleIconTrans = ParentTab and 0.18 or 0.28
             TweenService:Create(TabLabel, Library.TweenInfo, {
-                TextTransparency = Hovering and 0.08 or 0.35,
+                TextTransparency = Hovering and 0.05 or idleTextTrans,
             }):Play()
             if TabIcon then
-                TweenIcon(TabIcon, { ImageTransparency = Hovering and 0.1 or 0.38 })
+                TweenIcon(TabIcon, { ImageTransparency = Hovering and 0.05 or idleIconTrans })
             end
         end
 
@@ -14897,18 +14903,19 @@ function Library:CreateWindow(WindowInfo)
 
         local function SetButtonActive(Active: boolean)
             if TabStroke then
+                TabStroke.Color = Active and Library.Scheme.AccentColor or Library.Scheme.OutlineColor
                 TweenService:Create(TabStroke, Library.TweenInfo, {
-                    Transparency = Active and 0.45 or 1,
+                    Transparency = Active and 0.25 or 1,
                 }):Play()
                 TweenService:Create(TabButton, Library.TweenInfo, {
                     BackgroundTransparency = Active and 0 or 1,
                 }):Play()
                 TabLabel.FontFace = Font.fromEnum(Active and Enum.Font.GothamBold or Enum.Font.GothamMedium)
                 TweenService:Create(TabLabel, Library.TweenInfo, {
-                    TextTransparency = Active and 0 or 0.35,
+                    TextTransparency = Active and 0 or 0.18,
                 }):Play()
                 if TabIcon then
-                    TweenIcon(TabIcon, { ImageTransparency = Active and 0 or 0.35 })
+                    TweenIcon(TabIcon, { ImageTransparency = Active and 0 or 0.18 })
                 end
             else
                 TweenService:Create(TabButton, Library.TweenInfo, {
@@ -14920,7 +14927,7 @@ function Library:CreateWindow(WindowInfo)
                 TabLabel.FontFace = Font.fromEnum(Active and Enum.Font.GothamBold or Enum.Font.GothamMedium)
                 TweenService:Create(TabLabel, Library.TweenInfo, {
                     TextColor3 = Library.Scheme.FontColor,
-                    TextTransparency = Active and 0 or 0.35,
+                    TextTransparency = Active and 0 or 0.25,
                 }):Play()
                 if TabIcon then
                     if Library.Registry[TabIcon] then
@@ -14929,7 +14936,7 @@ function Library:CreateWindow(WindowInfo)
                     end
                     TweenIcon(TabIcon, {
                         ImageColor3 = Active and Library.Scheme.AccentColor or Library.Scheme.FontColor,
-                        ImageTransparency = Active and 0 or 0.38,
+                        ImageTransparency = Active and 0 or 0.28,
                     })
                 end
             end
