@@ -13487,22 +13487,16 @@ function Library:CreateWindow(WindowInfo)
                 Parent = TabButton,
             })
 
-            TabStroke = New("UIStroke", {
-                ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-                Color = "AccentColor",
-                Transparency = 1,
+            local SubTabContent = New("Frame", {
+                AutomaticSize = Enum.AutomaticSize.X,
+                BackgroundTransparency = 1,
+                Size = UDim2.fromScale(0, 1),
                 Parent = TabButton,
             })
-            Library:AddToRegistry(TabStroke, {
-                Color = function()
-                    return if ParentTab.ActiveSubTab and ParentTab.ActiveSubTab.Button == TabButton then Library.Scheme.AccentColor else Library.Scheme.OutlineColor
-                end,
-            })
-
             New("UIPadding", {
                 PaddingLeft = UDim.new(0, 14),
                 PaddingRight = UDim.new(0, 14),
-                Parent = TabButton,
+                Parent = SubTabContent,
             })
             New("UIListLayout", {
                 FillDirection = Enum.FillDirection.Horizontal,
@@ -13510,16 +13504,16 @@ function Library:CreateWindow(WindowInfo)
                 Padding = UDim.new(0, 7),
                 SortOrder = Enum.SortOrder.LayoutOrder,
                 VerticalAlignment = Enum.VerticalAlignment.Center,
-                Parent = TabButton,
+                Parent = SubTabContent,
             })
 
             if Icon then
                 TabIcon = Library:CreateIcon(Icon, {
-                    ImageColor3 = Icon.Custom and "WhiteColor" or "AccentColor",
-                    ImageTransparency = 0.18,
+                    ImageColor3 = Icon.Custom and "WhiteColor" or "FontColor",
+                    ImageTransparency = 0.25,
                     LayoutOrder = 1,
                     Size = UDim2.fromOffset(16, 16),
-                    Parent = TabButton,
+                    Parent = SubTabContent,
                 })
             end
 
@@ -13530,8 +13524,21 @@ function Library:CreateWindow(WindowInfo)
                 Size = UDim2.fromOffset(0, 20),
                 Text = Name,
                 TextSize = 14,
-                TextTransparency = 0.18,
+                TextTransparency = 0.22,
+                Parent = SubTabContent,
+            })
+
+            TabIndicator = New("Frame", {
+                AnchorPoint = Vector2.new(0.5, 1),
+                BackgroundColor3 = "AccentColor",
+                BackgroundTransparency = 1,
+                Position = UDim2.new(0.5, 0, 1, -1),
+                Size = UDim2.new(0.55, 0, 0, 3),
                 Parent = TabButton,
+            })
+            New("UICorner", {
+                CornerRadius = UDim.new(1, 0),
+                Parent = TabIndicator,
             })
         else
             TabButton = New("TextButton", {
@@ -14879,8 +14886,8 @@ function Library:CreateWindow(WindowInfo)
                     BackgroundTransparency = Hovering and 0.65 or 1,
                 }):Play()
             end
-            local idleTextTrans = ParentTab and 0.18 or 0.25
-            local idleIconTrans = ParentTab and 0.18 or 0.28
+            local idleTextTrans = ParentTab and 0.22 or 0.25
+            local idleIconTrans = ParentTab and 0.25 or 0.28
             TweenService:Create(TabLabel, Library.TweenInfo, {
                 TextTransparency = Hovering and 0.05 or idleTextTrans,
             }):Play()
