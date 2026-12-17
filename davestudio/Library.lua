@@ -260,6 +260,8 @@ local Library = {
     DraggableElements = {},
 
     --// Pop Out \\--
+    PopOutEnabled = false,
+    PopOutBoxes = {},
     PopOutSnapDistance = 80,
     PopOutDragThreshold = 8,
     PopOutHoldTime = 0.15,
@@ -2849,6 +2851,19 @@ function Library:PlayTabAnimation(Tab, Showing: boolean, OnComplete: (() -> ())?
 end
 
 --// Pop Out \\--
+function Library:SetPopOutEnabled(Value: boolean)
+    Library.PopOutEnabled = Value == true
+    if not Library.PopOutEnabled and type(Library.PopOutBoxes) == "table" then
+        for _, Box in ipairs(Library.PopOutBoxes) do
+            if Box and not Box.Destroyed and Box.PoppedOut and Box.SetPoppedOut then
+                pcall(function()
+                    Box:SetPoppedOut(false)
+                end)
+            end
+        end
+    end
+end
+
 function Library:MakeBoxPopOut(Box: any, Options: {
     Enabled: boolean?,
     Header: GuiObject?,
@@ -2872,6 +2887,10 @@ function Library:MakeBoxPopOut(Box: any, Options: {
         function Box:SetMaxPopOutHeight(_Height: number?) end
         function Box:SetPopOutWidth(_Width: number?) end
         return
+    end
+
+    if type(Library.PopOutBoxes) == "table" then
+        table.insert(Library.PopOutBoxes, Box)
     end
 
     local BoxHolder = Box.BoxHolder
@@ -3005,6 +3024,9 @@ function Library:MakeBoxPopOut(Box: any, Options: {
         end
 
         Value = Value == true
+        if Value and not Library.PopOutEnabled then
+            return
+        end
         if Box.PoppedOut == Value then
             if Value and FloatPosition and Float then
                 Float.Position = FloatPosition
@@ -3212,6 +3234,9 @@ function Library:MakeBoxPopOut(Box: any, Options: {
         if DragState ~= "Idle" or Box.Destroyed or not (ScreenGui and ScreenGui.Parent) then
             return
         end
+        if not Box.PoppedOut and not Library.PopOutEnabled then
+            return
+        end
 
         local Point = Vector2.new(Input.Position.X, Input.Position.Y)
         local Top = GetTopFloatAt(Point)
@@ -3265,6 +3290,10 @@ function Library:MakeBoxPopOut(Box: any, Options: {
         local Delta = MousePosition - PressMouse
 
         if not Box.PoppedOut then
+            if not Library.PopOutEnabled then
+                StopDrag()
+                return
+            end
             if Delta.Magnitude < Library.PopOutDragThreshold then
                 return
             end
