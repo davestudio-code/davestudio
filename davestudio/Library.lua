@@ -9013,6 +9013,7 @@ do
         Title = nil,
         Icon = nil,
         CountBadge = nil,
+        ClearBtn = nil,
         DoneBtn = nil,
         SearchInput = nil,
         SearchStroke = nil,
@@ -9046,6 +9047,10 @@ do
         if WindowDropdownModal.CountBadge then
             WindowDropdownModal.CountBadge.BackgroundColor3 = S.MainColor
             WindowDropdownModal.CountBadge.TextColor3 = S.AccentColor
+        end
+        if WindowDropdownModal.ClearBtn then
+            WindowDropdownModal.ClearBtn.BackgroundColor3 = Library:GetBetterColor(S.MainColor, 6)
+            WindowDropdownModal.ClearBtn.TextColor3 = S.FontColor
         end
         if WindowDropdownModal.DoneBtn then
             WindowDropdownModal.DoneBtn.BackgroundColor3 = Library:GetPillColor(S.AccentColor)
@@ -9085,6 +9090,16 @@ do
         end
         if WindowDropdownModal.CountBadge then
             WindowDropdownModal.CountBadge.Text = tostring(selCount) .. " selected"
+        end
+        local canClear = dd ~= nil and (dd.Multi == true or dd.AllowNull == true)
+        if WindowDropdownModal.ClearBtn then
+            WindowDropdownModal.ClearBtn.Visible = canClear
+        end
+        if WindowDropdownModal.CountBadge then
+            WindowDropdownModal.CountBadge.Position = canClear and UDim2.new(1, -140, 0.5, 0) or UDim2.new(1, -84, 0.5, 0)
+        end
+        if WindowDropdownModal.Title then
+            WindowDropdownModal.Title.Size = canClear and UDim2.new(1, -264, 1, 0) or UDim2.new(1, -206, 1, 0)
         end
         for _, pEntry in ipairs(WindowDropdownModal.Pool) do
             if pEntry.Button.Visible and pEntry.Value then
@@ -9201,7 +9216,11 @@ do
                 newMap[entry.Value] = not cur
                 dd:SetValue(newMap)
             else
-                dd:SetValue(entry.Value)
+                if dd.AllowNull and dd.Value == entry.Value then
+                    dd:SetValue(nil)
+                else
+                    dd:SetValue(entry.Value)
+                end
                 CloseWindowDropdownModal()
             end
             UpdateWindowModalRowStyles()
@@ -9339,6 +9358,24 @@ do
         badgeCorner.CornerRadius = UDim.new(1, 0)
         badgeCorner.Parent = CountBadge
 
+        local ClearBtn = Instance.new("TextButton")
+        ClearBtn.AnchorPoint = Vector2.new(1, 0.5)
+        ClearBtn.BackgroundColor3 = Library:GetBetterColor(Library.Scheme.MainColor, 6)
+        ClearBtn.Position = UDim2.new(1, -82, 0.5, 0)
+        ClearBtn.Size = UDim2.fromOffset(52, 28)
+        ClearBtn.Text = "Clear"
+        ClearBtn.TextColor3 = Library.Scheme.FontColor
+        ClearBtn.TextSize = 12
+        ClearBtn.Font = Enum.Font.GothamMedium
+        ClearBtn.AutoButtonColor = false
+        ClearBtn.Visible = false
+        ClearBtn.ZIndex = 502
+        ClearBtn.Parent = Header
+
+        local clearCorner = Instance.new("UICorner")
+        clearCorner.CornerRadius = UDim.new(0, 8)
+        clearCorner.Parent = ClearBtn
+
         local DoneBtn = Instance.new("TextButton")
         DoneBtn.AnchorPoint = Vector2.new(1, 0.5)
         DoneBtn.BackgroundColor3 = Library:GetPillColor(Library.Scheme.AccentColor)
@@ -9421,6 +9458,17 @@ do
         ScrollFrame.ZIndex = 503
         ScrollFrame.Parent = ListCard
 
+        ClearBtn.MouseButton1Click:Connect(function()
+            local dd = WindowDropdownModal.ActiveDropdown
+            if not dd then return end
+            if dd.Multi then
+                dd:SetValue({})
+                UpdateWindowModalRowStyles()
+            elseif dd.AllowNull then
+                dd:SetValue(nil)
+                CloseWindowDropdownModal()
+            end
+        end)
         DoneBtn.MouseButton1Click:Connect(CloseWindowDropdownModal)
         SearchBox:GetPropertyChangedSignal("Text"):Connect(RefreshWindowModalList)
         Library:GiveSignal(UserInputService.InputBegan:Connect(function(inp, gpe)
@@ -9434,6 +9482,7 @@ do
         WindowDropdownModal.Title = Title
         WindowDropdownModal.Icon = Icon
         WindowDropdownModal.CountBadge = CountBadge
+        WindowDropdownModal.ClearBtn = ClearBtn
         WindowDropdownModal.DoneBtn = DoneBtn
         WindowDropdownModal.SearchInput = SearchBox
         WindowDropdownModal.SearchStroke = searchStroke
@@ -9513,6 +9562,7 @@ do
             FormatListValue = Info.FormatListValue,
 
             Multi = Info.Multi,
+            AllowNull = Info.AllowNull == true,
             DragSelect = Info.Multi and not Library.IsMobile and Info.DragSelect == true,
             KeepDisabledValuePosition = Info.KeepDisabledValuePosition == true,
 
