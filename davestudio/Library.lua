@@ -9243,26 +9243,70 @@ do
                 break
             end
         end
+        local allItems = {}
         local formatFn = dd.FormatListValue or dd.FormatValue
         if isSeq then
             for _, v in ipairs(rawVals) do
                 if type(v) ~= "table" or not v.__ObsidianDropdownDivider then
                     local str = formatFn and tostring(formatFn(v)) or tostring(v)
                     if query == "" or str:lower():find(query, 1, true) then
-                        table.insert(WindowDropdownModal.ActiveFiltered, { Value = v, Display = str })
+                        table.insert(allItems, { Value = v, Display = str })
                     end
                 end
             end
         else
-            local keys = {}
             for k, _ in pairs(rawVals) do
                 local str = formatFn and tostring(formatFn(k)) or tostring(k)
                 if query == "" or str:lower():find(query, 1, true) then
-                    table.insert(keys, { Value = k, Display = str })
+                    table.insert(allItems, { Value = k, Display = str })
                 end
             end
-            table.sort(keys, function(a, b) return a.Display < b.Display end)
-            WindowDropdownModal.ActiveFiltered = keys
+            table.sort(allItems, function(a, b) return a.Display < b.Display end)
+        end
+
+        if dd.Multi and type(dd.Value) == "table" then
+            local selectedByVal = {}
+            local unselected = {}
+            for _, item in ipairs(allItems) do
+                if dd.Value[item.Value] == true then
+                    selectedByVal[item.Value] = item
+                else
+                    table.insert(unselected, item)
+                end
+            end
+            local added = {}
+            if type(dd.SelectionOrder) == "table" then
+                for _, v in ipairs(dd.SelectionOrder) do
+                    local item = selectedByVal[v]
+                    if item and not added[v] then
+                        added[v] = true
+                        table.insert(WindowDropdownModal.ActiveFiltered, item)
+                    end
+                end
+            end
+            for _, item in ipairs(allItems) do
+                if selectedByVal[item.Value] and not added[item.Value] then
+                    added[item.Value] = true
+                    table.insert(WindowDropdownModal.ActiveFiltered, item)
+                end
+            end
+            for _, item in ipairs(unselected) do
+                table.insert(WindowDropdownModal.ActiveFiltered, item)
+            end
+        elseif dd.Value ~= nil then
+            local unselected = {}
+            for _, item in ipairs(allItems) do
+                if item.Value == dd.Value then
+                    table.insert(WindowDropdownModal.ActiveFiltered, item)
+                else
+                    table.insert(unselected, item)
+                end
+            end
+            for _, item in ipairs(unselected) do
+                table.insert(WindowDropdownModal.ActiveFiltered, item)
+            end
+        else
+            WindowDropdownModal.ActiveFiltered = allItems
         end
 
         WindowDropdownModal.ScrollFrame.CanvasSize = UDim2.fromOffset(0, #WindowDropdownModal.ActiveFiltered * WindowDropdownModal.ItemHeight)
@@ -9554,6 +9598,7 @@ do
             Icon = typeof(Info.Icon) == "string" and Info.Icon or "🌱",
 
             Value = Info.Multi and {} or nil,
+            SelectionOrder = Info.Multi and {} or nil,
             Values = Info.Values,
             DisabledValues = Info.DisabledValues,
             ValueImages = Info.ValueImages,
@@ -10523,6 +10568,32 @@ do
                 end
 
                 Dropdown.Value = Table
+
+                local newOrder = {}
+                local seenOrder = {}
+                if type(Dropdown.SelectionOrder) == "table" then
+                    for _, existingVal in ipairs(Dropdown.SelectionOrder) do
+                        if Table[existingVal] and not seenOrder[existingVal] then
+                            seenOrder[existingVal] = true
+                            table.insert(newOrder, existingVal)
+                        end
+                    end
+                end
+                if type(Value) == "table" then
+                    for _, v in ipairs(Value) do
+                        if Table[v] and not seenOrder[v] then
+                            seenOrder[v] = true
+                            table.insert(newOrder, v)
+                        end
+                    end
+                end
+                for val in pairs(Table) do
+                    if not seenOrder[val] then
+                        seenOrder[val] = true
+                        table.insert(newOrder, val)
+                    end
+                end
+                Dropdown.SelectionOrder = newOrder
             else
                 if ValueExists(Value) then
                     Dropdown.Value = Value
@@ -10556,6 +10627,15 @@ do
                         Dropdown.Value[Val] = nil
                         Changed = true
                     end
+                end
+                if type(Dropdown.SelectionOrder) == "table" then
+                    local pruned = {}
+                    for _, v in ipairs(Dropdown.SelectionOrder) do
+                        if Dropdown.Value[v] then
+                            table.insert(pruned, v)
+                        end
+                    end
+                    Dropdown.SelectionOrder = pruned
                 end
 
             elseif Dropdown.Value ~= nil and not ValueExists(Dropdown.Value) then
