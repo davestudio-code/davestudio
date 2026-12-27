@@ -7083,6 +7083,9 @@ do
         end
 
         function Label:SetText(Text: string)
+            if typeof(Text) == "string" and Label.Text == Text and TextLabel.Text == Text then
+                return
+            end
             Label.Text = Text
             TextLabel.Text = Text
 
