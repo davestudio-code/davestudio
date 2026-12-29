@@ -9028,6 +9028,11 @@ do
         Pool = {},
         ActiveFiltered = {},
         ItemHeight = 36,
+        ListVersion = 0,
+        LastFirstIdx = nil,
+        LastPoolNeed = nil,
+        LastListVersion = -1,
+        SuppressScroll = false,
     }
 
     local function CloseWindowDropdownModal()
@@ -9039,6 +9044,7 @@ do
         end
         WindowDropdownModal.ActiveDropdown = nil
         WindowDropdownModal.IsOpen = false
+        table.clear(WindowDropdownModal.ActiveFiltered)
     end
     Library._CloseWindowDropdownModal = CloseWindowDropdownModal
 
@@ -9233,6 +9239,56 @@ do
         return entry
     end
 
+    local function RenderWindowModalViewport(force)
+        local scroll = WindowDropdownModal.ScrollFrame
+        if not scroll then return end
+        local filtered = WindowDropdownModal.ActiveFiltered
+        local total = #filtered
+        local itemHeight = WindowDropdownModal.ItemHeight
+        local dpi = (tonumber(Library.DPIScale) and tonumber(Library.DPIScale) > 0) and Library.DPIScale or 1
+        local viewH = scroll.AbsoluteWindowSize.Y / dpi
+        if viewH <= 0 then
+            viewH = 360
+        end
+        local poolNeed = math.clamp(math.ceil(viewH / itemHeight) + 4, 14, 32)
+        local scrollY = scroll.CanvasPosition.Y / dpi
+        local maxFirst = math.max(1, total - poolNeed + 1)
+        local firstIdx = math.clamp(math.floor(scrollY / itemHeight) + 1, 1, maxFirst)
+
+        if not force
+            and firstIdx == WindowDropdownModal.LastFirstIdx
+            and poolNeed == WindowDropdownModal.LastPoolNeed
+            and WindowDropdownModal.ListVersion == WindowDropdownModal.LastListVersion then
+            return
+        end
+
+        WindowDropdownModal.LastFirstIdx = firstIdx
+        WindowDropdownModal.LastPoolNeed = poolNeed
+        WindowDropdownModal.LastListVersion = WindowDropdownModal.ListVersion
+
+        for slot = 1, poolNeed do
+            local dataIdx = firstIdx + slot - 1
+            local item = filtered[dataIdx]
+            local rowEntry = GetOrCreateModalRow(slot)
+            if item then
+                rowEntry.Value = item.Value
+                rowEntry.Label.Text = item.Display
+                rowEntry.Button.Position = UDim2.fromOffset(0, (dataIdx - 1) * itemHeight)
+                rowEntry.Button.Visible = true
+            else
+                rowEntry.Value = nil
+                rowEntry.Button.Visible = false
+            end
+        end
+
+        for i = poolNeed + 1, #WindowDropdownModal.Pool do
+            WindowDropdownModal.Pool[i].Button.Visible = false
+            WindowDropdownModal.Pool[i].Value = nil
+        end
+
+        UpdateWindowModalRowStyles()
+    end
+
     local function RefreshWindowModalList()
         local dd = WindowDropdownModal.ActiveDropdown
         if not dd then return end
@@ -9312,23 +9368,13 @@ do
             WindowDropdownModal.ActiveFiltered = allItems
         end
 
+        WindowDropdownModal.ListVersion = WindowDropdownModal.ListVersion + 1
+        WindowDropdownModal.SuppressScroll = true
         WindowDropdownModal.ScrollFrame.CanvasSize = UDim2.fromOffset(0, #WindowDropdownModal.ActiveFiltered * WindowDropdownModal.ItemHeight)
+        WindowDropdownModal.ScrollFrame.CanvasPosition = Vector2.zero
+        WindowDropdownModal.SuppressScroll = false
 
-        for i = 1, #WindowDropdownModal.ActiveFiltered do
-            local item = WindowDropdownModal.ActiveFiltered[i]
-            local rowEntry = GetOrCreateModalRow(i)
-            rowEntry.Value = item.Value
-            rowEntry.Label.Text = item.Display
-            rowEntry.Button.Position = UDim2.fromOffset(0, (i - 1) * WindowDropdownModal.ItemHeight)
-            rowEntry.Button.Visible = true
-        end
-
-        for i = #WindowDropdownModal.ActiveFiltered + 1, #WindowDropdownModal.Pool do
-            WindowDropdownModal.Pool[i].Button.Visible = false
-            WindowDropdownModal.Pool[i].Value = nil
-        end
-
-        UpdateWindowModalRowStyles()
+        RenderWindowModalViewport(true)
     end
 
     local function EnsureWindowDropdownModal()
@@ -9518,6 +9564,16 @@ do
         end)
         DoneBtn.MouseButton1Click:Connect(CloseWindowDropdownModal)
         SearchBox:GetPropertyChangedSignal("Text"):Connect(RefreshWindowModalList)
+        ScrollFrame:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
+            if WindowDropdownModal.IsOpen and not WindowDropdownModal.SuppressScroll then
+                RenderWindowModalViewport(false)
+            end
+        end)
+        ScrollFrame:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(function()
+            if WindowDropdownModal.IsOpen and not WindowDropdownModal.SuppressScroll then
+                RenderWindowModalViewport(false)
+            end
+        end)
         Library:GiveSignal(UserInputService.InputBegan:Connect(function(inp, gpe)
             if not gpe and WindowDropdownModal.IsOpen and inp.KeyCode == Enum.KeyCode.Escape then
                 CloseWindowDropdownModal()
@@ -9558,6 +9614,8 @@ do
         end
 
         SyncWindowModalTheme()
+        WindowDropdownModal.SearchInput.Text = ""
+        WindowDropdownModal.ScrollFrame.CanvasPosition = Vector2.zero
         WindowDropdownModal.ActiveDropdown = Dropdown
         if Dropdown.ArrowImage then
             SetIconProperties(Dropdown.ArrowImage, { Rotation = 0, ImageTransparency = 0 })
@@ -9566,15 +9624,18 @@ do
         if WindowDropdownModal.Icon then
             WindowDropdownModal.Icon.Text = Dropdown.Icon or "🌱"
         end
-        WindowDropdownModal.SearchInput.Text = ""
-        WindowDropdownModal.ScrollFrame.CanvasPosition = Vector2.zero
+        WindowDropdownModal.Overlay.Visible = true
         RefreshWindowModalList()
+        WindowDropdownModal.IsOpen = true
         if WindowDropdownModal.OverlayScale then
             WindowDropdownModal.OverlayScale.Scale = 0.97
             TweenService:Create(WindowDropdownModal.OverlayScale, Library.TweenInfo, { Scale = 1 }):Play()
         end
-        WindowDropdownModal.Overlay.Visible = true
-        WindowDropdownModal.IsOpen = true
+        task.defer(function()
+            if WindowDropdownModal.IsOpen then
+                RenderWindowModalViewport()
+            end
+        end)
     end
 
     function Funcs:AddDropdown(Idx, Info)
